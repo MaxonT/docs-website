@@ -1,0 +1,29 @@
+name: Teleport documentation lint
+on:
+  push:
+    branches: ["tmp/ci-teleport-69984"]
+jobs:
+  markdown-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: gravitational/teleport
+          ref: 1283425b60ec5f60d509ba4c791183d452923ff7
+          path: content/20.x
+          sparse-checkout: |
+            docs
+            examples
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install website dependencies
+        run: |
+          corepack enable
+          yarn install --frozen-lockfile
+      - name: Install patched guide
+        run: cp .pilot/teleport-69984-kubernetes.mdx content/20.x/docs/pages/installation/agents/kubernetes.mdx
+      - name: Run website markdown lint
+        run: yarn markdown-lint
